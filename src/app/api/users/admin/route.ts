@@ -21,10 +21,13 @@ export async function GET(request: NextRequest) {
 
     // Mark users offline if lastSeen > 2 minutes ago
     const twoMinutesAgo = new Date(Date.now() - 2 * 60 * 1000)
-    const updatedUsers = users.map(u => ({
-      ...u,
-      isOnline: u.isOnline && new Date(u.lastSeen) > twoMinutesAgo,
-    }))
+    const updatedUsers = users.map(u => {
+      const lastSeenDate = u.lastSeen ? new Date(u.lastSeen) : new Date(0)
+      return {
+        ...u,
+        isOnline: u.isOnline && lastSeenDate > twoMinutesAgo,
+      }
+    })
 
     return NextResponse.json(updatedUsers)
   } catch (error) {
