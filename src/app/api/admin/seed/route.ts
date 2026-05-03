@@ -255,8 +255,8 @@ export async function GET() {
     ])
 
     return NextResponse.json({ message: 'Database seeded successfully', streamCount: streams.length })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Seed error:', error)
-    return NextResponse.json({ error: 'Failed to seed database' }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to seed database', details: error.message }, { status: 500 })
   }
 }

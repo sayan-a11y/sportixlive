@@ -892,7 +892,8 @@ function AuthGate({ children }: { children: React.ReactNode }) {
    ═══════════════════════════════════════════════════════════════════ */
 
 export default function Home() {
-  const { currentView, favorites, myList, toggleFavorite, toggleMyList } = useAppStore()
+  const store = useAppStore()
+  const { currentView, favorites, myList, toggleFavorite, toggleMyList } = store
   const supabase = createClient()
   const [session, setSession] = useState<any>(null)
   const isMobile = useIsMobile()
@@ -1217,7 +1218,7 @@ export default function Home() {
                   >
                     <ListVideo className={`h-3.5 w-3.5 transition-colors ${myList.includes(video.id) ? 'text-[#00ff88]' : 'text-white/60'}`} />
                   </button>
-                  <VideoCard video={video} onSelect={(v) => openVideo(v, useAppStore)} />
+                  <VideoCard video={video} onSelect={(v) => openVideo(v, store)} />
                 </div>
               ))}
             </div>
@@ -1232,7 +1233,7 @@ export default function Home() {
           >
             {replayVideos.map((video) => (
               <div key={video.id} className="min-w-[280px] sm:min-w-[320px] snap-start">
-                <VideoCard video={video} onSelect={(v) => openVideo(v, useAppStore)} />
+                <VideoCard video={video} onSelect={(v) => openVideo(v, store)} />
               </div>
             ))}
           </NetflixSection>
@@ -1252,7 +1253,7 @@ export default function Home() {
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
               {highlightVideos.map((video) => (
-                <VideoCard key={video.id} video={video} onSelect={(v) => openVideo(v, useAppStore)} />
+                <VideoCard key={video.id} video={video} onSelect={(v) => openVideo(v, store)} />
               ))}
             </div>
           </section>
@@ -1266,7 +1267,7 @@ export default function Home() {
             viewAll
           >
             {filteredVideos.map((video) => (
-              <VideoCard key={video.id} video={video} onSelect={(v) => openVideo(v, useAppStore)} />
+              <VideoCard key={video.id} video={video} onSelect={(v) => openVideo(v, store)} />
             ))}
           </ContentSection>
         )}

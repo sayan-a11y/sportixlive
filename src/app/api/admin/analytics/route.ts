@@ -10,8 +10,8 @@ export async function GET() {
     const videos = await db.video.findMany()
 
     const liveStreams = streams.filter((s) => s.status === 'live')
-    const totalViewers = streams.reduce((acc, s) => acc + s.viewerCount, 0)
-    const peakViewers = Math.max(...streams.map((s) => s.peakViewers), 0)
+    const totalViewers = streams.reduce((acc, s) => acc + (s.viewerCount || 0), 0)
+    const peakViewers = Math.max(...streams.map((s) => s.peakViewers || 0), 0)
 
     // ── Viewer history: 24 data points (last 24 hours) ───────────
     const viewerHistory: { hour: string; viewers: number }[] = []
