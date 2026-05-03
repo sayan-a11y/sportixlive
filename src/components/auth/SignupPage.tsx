@@ -96,16 +96,6 @@ export default function SignupPage({ onSwitchToLogin }: SignupPageProps) {
     }
   }
 
-  const handleGoogleLogin = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    })
-    if (error) setError(error.message)
-  }
-
   const inputStyle: React.CSSProperties = {
     background: 'rgba(255, 255, 255, 0.05)',
     border: '1px solid rgba(255, 255, 255, 0.08)',
@@ -123,25 +113,19 @@ export default function SignupPage({ onSwitchToLogin }: SignupPageProps) {
 
   return (
     <div className="fixed inset-0 flex items-center justify-center overflow-y-auto" style={{ background: '#0B0F14' }}>
-      {/* Stadium Background */}
-      <div className="fixed inset-0">
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: 'url(/stadium-bg.png)' }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-[#0B0F14]" />
-      </div>
+      {/* Simplify background */}
+      <div className="fixed inset-0 bg-[#0B0F14]" />
 
-      {/* Green glow effects */}
-      <div className="fixed top-1/4 left-1/4 w-96 h-96 rounded-full opacity-20 blur-[120px]" style={{ background: '#00C853' }} />
-      <div className="fixed bottom-1/4 right-1/4 w-64 h-64 rounded-full opacity-15 blur-[100px]" style={{ background: '#00C853' }} />
+      {/* Subtle Green glow effects - reduced for speed */}
+      <div className="fixed top-1/4 left-1/4 w-72 h-72 rounded-full opacity-10 blur-[80px]" style={{ background: '#00C853' }} />
+      <div className="fixed bottom-1/4 right-1/4 w-48 h-48 rounded-full opacity-10 blur-[60px]" style={{ background: '#00C853' }} />
 
       {/* Auth Card */}
-      <div className="relative z-10 w-full max-w-md mx-4 my-8 fade-in-up">
+      <div className="relative z-10 w-full max-w-md mx-4 my-8">
         {/* Logo */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-6">
           <div className="inline-flex items-center gap-1 mb-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#00C853] to-[#00a844] shadow-lg" style={{ boxShadow: '0 0 30px rgba(0, 200, 83, 0.3)' }}>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#00C853] shadow-lg">
               <span className="text-white text-lg font-black">S</span>
             </div>
           </div>
@@ -150,15 +134,13 @@ export default function SignupPage({ onSwitchToLogin }: SignupPageProps) {
           </h1>
         </div>
 
-        {/* Glass Card */}
+        {/* Simplified Card */}
         <div
           className="rounded-2xl p-6 sm:p-8"
           style={{
-            background: 'rgba(255, 255, 255, 0.05)',
-            backdropFilter: 'blur(24px)',
-            WebkitBackdropFilter: 'blur(24px)',
+            background: '#161B22',
             border: '1px solid rgba(255, 255, 255, 0.08)',
-            boxShadow: '0 0 40px rgba(0, 0, 0, 0.4), 0 0 80px rgba(0, 200, 83, 0.05)',
+            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5)',
           }}
         >
           {/* Header */}
@@ -346,32 +328,6 @@ export default function SignupPage({ onSwitchToLogin }: SignupPageProps) {
             </button>
           </form>
 
-          {/* Divider */}
-          <div className="flex items-center gap-4 my-6">
-            <div className="flex-1 h-px" style={{ background: 'rgba(255, 255, 255, 0.08)' }} />
-            <span className="text-xs font-medium" style={{ color: 'rgba(255, 255, 255, 0.25)' }}>OR</span>
-            <div className="flex-1 h-px" style={{ background: 'rgba(255, 255, 255, 0.08)' }} />
-          </div>
-
-          {/* Google Signup */}
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            className="w-full rounded-xl py-3 text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2"
-            style={{
-              background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              color: 'rgba(255, 255, 255, 0.7)',
-            }}
-          >
-            <svg className="h-4 w-4" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-            </svg>
-            Sign up with Google
-          </button>
         </div>
 
         {/* Footer */}

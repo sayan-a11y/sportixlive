@@ -78,25 +78,19 @@ export default function LoginPage({ onSwitchToSignup }: LoginPageProps) {
 
   return (
     <div className="fixed inset-0 flex items-center justify-center overflow-hidden" style={{ background: '#0B0F14' }}>
-      {/* Stadium Background */}
-      <div className="absolute inset-0">
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: 'url(/stadium-bg.png)' }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-[#0B0F14]" />
-      </div>
+      {/* Simplify background */}
+      <div className="absolute inset-0 bg-[#0B0F14]" />
 
-      {/* Green glow effects */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full opacity-20 blur-[120px]" style={{ background: '#00C853' }} />
-      <div className="absolute bottom-1/4 right-1/4 w-64 h-64 rounded-full opacity-15 blur-[100px]" style={{ background: '#00C853' }} />
+      {/* Subtle Green glow effects - reduced for speed */}
+      <div className="absolute top-1/4 left-1/4 w-72 h-72 rounded-full opacity-10 blur-[80px]" style={{ background: '#00C853' }} />
+      <div className="absolute bottom-1/4 right-1/4 w-48 h-48 rounded-full opacity-10 blur-[60px]" style={{ background: '#00C853' }} />
 
       {/* Auth Card */}
-      <div className="relative z-10 w-full max-w-md mx-4 fade-in-up">
+      <div className="relative z-10 w-full max-w-md mx-4">
         {/* Logo */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-6">
           <div className="inline-flex items-center gap-1 mb-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#00C853] to-[#00a844] shadow-lg" style={{ boxShadow: '0 0 30px rgba(0, 200, 83, 0.3)' }}>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#00C853] shadow-lg">
               <span className="text-white text-lg font-black">S</span>
             </div>
           </div>
@@ -105,15 +99,13 @@ export default function LoginPage({ onSwitchToSignup }: LoginPageProps) {
           </h1>
         </div>
 
-        {/* Glass Card */}
+        {/* Simplified Card */}
         <div
           className="rounded-2xl p-6 sm:p-8"
           style={{
-            background: 'rgba(255, 255, 255, 0.05)',
-            backdropFilter: 'blur(24px)',
-            WebkitBackdropFilter: 'blur(24px)',
+            background: '#161B22',
             border: '1px solid rgba(255, 255, 255, 0.08)',
-            boxShadow: '0 0 40px rgba(0, 0, 0, 0.4), 0 0 80px rgba(0, 200, 83, 0.05)',
+            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5)',
           }}
         >
           {/* Header */}

@@ -16,6 +16,12 @@ interface ChatMessage {
 
 export default function LiveChat({ streamId, isAdmin = false }: { streamId: string; isAdmin?: boolean }) {
   const supabase = createClient()
+  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [input, setInput] = useState('')
+  const [isConnected, setIsConnected] = useState(false)
+  const [showUsernameInput, setShowUsernameInput] = useState(true)
+  const [username, setUsername] = useState('')
+  const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     // 1. Fetch initial messages
@@ -95,6 +101,15 @@ export default function LiveChat({ streamId, isAdmin = false }: { streamId: stri
 
   const deleteMessage = async (messageId: string) => {
     await supabase.from('ChatMessage').delete().eq('id', messageId)
+  }
+
+  const highlightMessage = async (messageId: string) => {
+    const msg = messages.find((m) => m.id === messageId)
+    if (!msg) return
+    await supabase
+      .from('ChatMessage')
+      .update({ isHighlighted: !msg.isHighlighted })
+      .eq('id', messageId)
   }
 
   const formatTime = (dateStr: string) => {

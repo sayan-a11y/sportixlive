@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useAppStore } from '@/lib/store'
-import { io as socketIo } from 'socket.io-client'
 import {
   LayoutDashboard,
   Activity,
@@ -900,28 +899,8 @@ function LiveControlPage() {
       })
       const stream = await res.json()
 
-      // 2. Emit socket event so users see it in real-time
-      const socket = socketIo('/?XTransformPort=3005', { transports: ['websocket', 'polling'] })
-      socket.emit('admin-go-live', {
-        streamId: stream.id,
-        title: matchTitle,
-        category: category,
-        homeTeam,
-        awayTeam,
-      })
-
       setLiveStreamId(stream.id)
       setIsLive(true)
-
-      // Listen for viewer updates
-      socket.on('viewer-update', (data: any) => {
-        if (data.streamId === stream.id) {
-          setLiveViewers(data.count)
-        }
-      })
-
-      // Join the stream room
-      socket.emit('join-stream', stream.id)
 
       // 3. Trigger OBS if connected
       if (obsConnected && obsRef.current) {
@@ -942,9 +921,6 @@ function LiveControlPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ streamId: liveStreamId }),
       })
-      const socket = socketIo('/?XTransformPort=3005', { transports: ['websocket', 'polling'] })
-      socket.emit('admin-stop-live', { streamId: liveStreamId })
-      socket.emit('leave-stream', liveStreamId)
       setIsLive(false)
       setLiveStreamId(null)
       setLiveDuration(0)
@@ -1430,6 +1406,7 @@ interface TrackedUser {
 }
 
 function OnlineUsersPage() {
+  const supabase = createClient()
   const [users, setUsers] = useState<TrackedUser[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
@@ -1453,26 +1430,24 @@ function OnlineUsersPage() {
     return () => clearInterval(interval)
   }, [fetchUsers])
 
-  // Socket.io for real-time updates
+  // Supabase Realtime for user updates
   useEffect(() => {
-    const socket = socketIo('/?XTransformPort=3005', {
-      transports: ['websocket', 'polling'],
-    })
+    const channel = supabase
+      .channel('user-updates')
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'User' },
+        (payload) => {
+          const newUser = payload.new as TrackedUser
+          setUsers(prev => prev.map(u => u.id === newUser.id ? { ...u, ...newUser } : u))
+        }
+      )
+      .subscribe()
 
-    socket.on('user-login', (data: { userId: string; name: string; timestamp: string }) => {
-      setUsers(prev => prev.map(u =>
-        u.id === data.userId ? { ...u, isOnline: true, lastSeen: data.timestamp } : u
-      ))
-    })
-
-    socket.on('user-logout', (data: { userId: string; name: string; timestamp: string }) => {
-      setUsers(prev => prev.map(u =>
-        u.id === data.userId ? { ...u, isOnline: false, lastSeen: data.timestamp } : u
-      ))
-    })
-
-    return () => { socket.disconnect() }
-  }, [])
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [supabase])
 
   const onlineCount = users.filter(u => u.isOnline).length
   const offlineCount = users.length - onlineCount

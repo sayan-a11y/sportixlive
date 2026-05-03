@@ -8,6 +8,7 @@ import HlsPlayer from './HlsPlayer'
 import { createClient } from '@/lib/supabase/client'
 import { v4 as uuidv4 } from 'uuid'
 import Reactions from './Reactions'
+import AdBanner from './AdBanner'
 
 export default function VideoPlayer() {
   const { selectedStream, setCurrentView, setSelectedStream } = useAppStore()

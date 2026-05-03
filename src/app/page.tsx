@@ -3,7 +3,6 @@
 import { useEffect, useState, useCallback, useRef, lazy, Suspense } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useAppStore } from '@/lib/store'
-import { io as socketIo } from 'socket.io-client'
 import Header from '@/components/sportix/Header'
 import Sidebar from '@/components/sportix/Sidebar'
 import LiveSlider from '@/components/sportix/LiveSlider'
@@ -969,82 +968,35 @@ export default function Home() {
     }
   }, [loadData, supabase])
 
-  // Real-time socket connection for live stream updates
+  // Real-time Supabase connection for live stream updates
   useEffect(() => {
-    let socket: any = null
-    try {
-      // Only attempt socket connection if we're not in a typical serverless environment
-      // or if we have a valid endpoint. On Vercel, this might fail, so we wrap it.
-      socket = socketIo({
-        path: '/api/socket',
-        addTrailingSlash: false,
-        transports: ['websocket', 'polling'],
-        reconnectionAttempts: 2,
-        timeout: 3000,
-      })
-    } catch (err) {
-      console.warn('Socket initialization failed:', err)
-      return
-    }
-
-    if (!socket) return
-
-    socket.on('connect_error', () => {
-      console.warn('Socket connection failed. Real-time updates might be delayed.')
-    })
-
-    socket.on('stream-went-live', (data: any) => {
-      setStreams(prev => {
-        const exists = prev.find(s => s.id === data.streamId)
-        if (exists) {
-          return prev.map(s => s.id === data.streamId ? { ...s, status: 'live', ...data } : s)
+    const channel = supabase
+      .channel('stream-updates')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'Stream' },
+        (payload) => {
+          const { eventType, new: newStream, old: oldStream } = payload
+          
+          if (eventType === 'INSERT' || eventType === 'UPDATE') {
+            setStreams(prev => {
+              const exists = prev.find(s => s.id === newStream.id)
+              if (exists) {
+                return prev.map(s => s.id === newStream.id ? { ...s, ...newStream } : s)
+              }
+              return [newStream as any, ...prev]
+            })
+          } else if (eventType === 'DELETE') {
+            setStreams(prev => prev.filter(s => s.id === oldStream.id))
+          }
         }
-        return [{
-          id: data.streamId,
-          title: data.title,
-          category: data.category,
-          status: 'live',
-          viewerCount: 0,
-          peakViewers: 0,
-          homeTeam: data.homeTeam || '',
-          awayTeam: data.awayTeam || '',
-          homeScore: 0,
-          awayScore: 0,
-          matchTime: '0:00',
-          isFeatured: true,
-          createdAt: new Date().toISOString(),
-        }, ...prev]
-      })
-    })
-
-    socket.on('stream-went-offline', (data: any) => {
-      setStreams(prev => prev.map(s =>
-        s.id === data.streamId
-          ? { ...s, status: 'offline' as const, isFeatured: false }
-          : s
-      ))
-    })
-
-    socket.on('score-update', (data: any) => {
-      setStreams(prev => prev.map(s =>
-        s.id === data.streamId
-          ? { ...s, homeScore: data.homeScore, awayScore: data.awayScore, matchTime: data.matchTime }
-          : s
-      ))
-    })
-
-    socket.on('viewer-update', (data: any) => {
-      setStreams(prev => prev.map(s =>
-        s.id === data.streamId
-          ? { ...s, viewerCount: data.count, peakViewers: Math.max(s.peakViewers, data.count) }
-          : s
-      ))
-    })
+      )
+      .subscribe()
 
     return () => {
-      socket.disconnect()
+      supabase.removeChannel(channel)
     }
-  }, [])
+  }, [supabase])
 
   // ── Redirect admin views to home if on mobile ──
   useEffect(() => {
