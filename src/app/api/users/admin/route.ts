@@ -22,6 +22,7 @@ export async function GET(request: NextRequest) {
     // Mark users offline if lastSeen > 2 minutes ago
     const twoMinutesAgo = new Date(Date.now() - 2 * 60 * 1000)
     const updatedUsers = users.map(u => {
+      // Safe date parsing to prevent Internal Server Error
       const lastSeenDate = u.lastSeen ? new Date(u.lastSeen) : new Date(0)
       return {
         ...u,
