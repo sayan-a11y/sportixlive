@@ -7,7 +7,7 @@ export async function GET() {
       orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
     })
     return NextResponse.json(videos)
-  } catch {
-    return NextResponse.json({ error: 'Failed to fetch videos' }, { status: 500 })
+  } catch (error: any) {
+    return NextResponse.json({ error: 'Failed to fetch videos', details: error.message }, { status: 500 })
   }
 }

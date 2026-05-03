@@ -7,8 +7,8 @@ export async function GET() {
       orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
     })
     return NextResponse.json(streams)
-  } catch {
-    return NextResponse.json({ error: 'Failed to fetch streams' }, { status: 500 })
+  } catch (error: any) {
+    return NextResponse.json({ error: 'Failed to fetch streams', details: error.message }, { status: 500 })
   }
 }
 
@@ -29,8 +29,8 @@ export async function POST(req: NextRequest) {
       },
     })
     return NextResponse.json(stream, { status: 201 })
-  } catch {
-    return NextResponse.json({ error: 'Failed to create stream' }, { status: 500 })
+  } catch (error: any) {
+    return NextResponse.json({ error: 'Failed to create stream', details: error.message }, { status: 500 })
   }
 }
 
@@ -46,7 +46,7 @@ export async function PATCH(req: NextRequest) {
       data,
     })
     return NextResponse.json(stream)
-  } catch {
-    return NextResponse.json({ error: 'Failed to update stream' }, { status: 500 })
+  } catch (error: any) {
+    return NextResponse.json({ error: 'Failed to update stream', details: error.message }, { status: 500 })
   }
 }
